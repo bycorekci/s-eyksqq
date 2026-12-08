@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oss.sayac — Bycorekci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+/* Read-only OSS counter. Data comes straight from the public GitHub search API in the viewer's browser. */
+:root{--bg:#000;--line:#1a1a1a;--line2:#2a2a2a;--fg:#e6e6e6;--dim:#7a7a7a;--mute:#4a4a4a}
+*{box-sizing:border-box;min-width:0;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-size:13px;line-height:1.55}
+a{color:#fff;text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw) 80px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:10px max(16px,3vw);background:rgba(0,0,0,.92);border-bottom:1px solid var(--line)}
+.bar .sp{flex:1}.path{color:var(--dim)}.path b{color:var(--fg);font-weight:500}
+.status{color:var(--dim);font-size:12px}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line2);padding:4px 10px;cursor:pointer;min-height:32px}
+button:hover{border-color:#fff}button.on{border-color:#fff;color:#fff}button:disabled{opacity:.5;cursor:wait}
+.prompt{margin:30px 0 6px;color:var(--dim)}.prompt .c{color:var(--fg)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:14px}
+.card{border-top:1px solid var(--line2);padding:14px 0 6px}
+.card h3{margin:0 0 12px;font-size:11px;font-weight:500;color:var(--dim)}.card h3::before{content:'// ';color:var(--mute)}
+.big{font-size:clamp(44px,9vw,56px);font-weight:800;line-height:1;color:#fff}.big small{font-size:24px;color:var(--mute);font-weight:500}
+.prog{margin:14px 0 8px;height:4px;background:#1a1a1a}.prog i{display:block;height:100%;background:#fff;width:0}
+.sub{color:var(--dim);font-size:12px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv span{display:block;font-size:11px;color:var(--dim)}.kv b{font-size:20px;font-weight:500}
+.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:40px 0 8px}
+.sec h2{margin:0;font-size:13px;font-weight:500;color:#fff}.sec h2 .kw{color:var(--dim)}.sec .count{color:var(--dim)}
+.badge{display:inline-block;padding:0 6px;font-size:11px;border:1px solid}
+.b-open{color:#fff;border-color:#fff}.b-merged{color:#bdbdbd;border-color:#9a9a9a}.b-closed{color:#8a8a8a;border-color:#3a3a3a}
+.repos{display:flex;flex-wrap:wrap;gap:6px}
+.repos span{border:1px solid var(--line2);padding:2px 8px;font-size:11px;cursor:pointer}.repos span b{color:#bdbdbd;margin-left:6px;font-weight:500}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tools input{background:#000;border:1px solid var(--line2);color:var(--fg);padding:5px 10px;font:inherit;font-size:16px;flex:1 1 220px;max-width:320px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+th{text-align:left;color:var(--dim);font-weight:500;border-bottom:1px solid var(--line2);padding:7px 8px;cursor:pointer;user-select:none;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+tr:hover td{background:#0d0d0d}td.d{color:var(--dim);white-space:nowrap}td.repo{white-space:nowrap;color:#d0d0d0}td.n{color:var(--dim)}
+.act .it{padding:8px 0;border-bottom:1px dashed var(--line)}.act .meta{color:var(--mute);font-size:11px}
+.note{color:var(--mute);font-size:11px;margin-top:28px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr);gap:10px}td.repo{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="path">~/vefk/<b>oss.sayac</b> — Bycorekci</div>
+  <div class="sp"></div>
+  <div class="status" id="status">yükleniyor…</div>
+  <button id="refresh">⟳ yenile</button>
+</div>
+<div class="wrap">
+  <div class="prompt"><span class="c">bycorekci@vefk</span>:~/oss$ <span class="c">claude-oss --status --since 12mo</span></div>
+  <div class="hero">
+    <div class="card">
+      <h3>merged · son 12 ay · hedef 100</h3>
+      <div class="big"><span id="m12">—</span><small> / 100</small></div>
+      <div class="prog"><i id="bar"></i></div>
+      <div class="sub" id="subline">&nbsp;</div>
+    </div>
+    <div class="card">
+      <h3>durum</h3>
+      <div class="kv">
+        <div><span>açık</span><b id="k-open">—</b></div>
+        <div><span>kapanan</span><b id="k-closed">—</b></div>
+        <div><span>toplam PR</span><b id="k-all">—</b></div>
+        <div><span>merge oranı</span><b id="k-rate">—</b></div>
+        <div><span>bugün açılan</span><b id="k-today">—</b></div>
+        <div><span>bugün merge</span><b id="k-todaym">—</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec"><h2><span class="kw">fn</span> son_hareket()</h2><span class="count">son güncellenen açık PR'lar · yorum sayısıyla</span></div>
+  <div class="act" id="act"></div>
+
+  <div class="sec"><h2><span class="kw">const</span> repos</h2><span class="count" id="repo-count"></span></div>
+  <div class="repos" id="repos"></div>
+
+  <div class="sec"><h2><span class="kw">select</span> * <span class="kw">from</span> prs</h2><span class="count" id="tbl-count"></span></div>
+  <div class="tools">
+    <button data-f="all" class="on">tümü</button><button data-f="open">açık</button><button data-f="merged">merged</button><button data-f="closed">kapandı</button>
+    <input id="q" placeholder="grep repo / başlık…">
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th data-s="createdAt">açıldı</th><th data-s="repo">repo</th><th data-s="number">#</th><th>başlık</th><th data-s="state">durum</th><th data-s="end">merge/kapanış</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table></div>
+  <div class="note">Veri her açılışta GitHub'ın herkese açık arama API'sinden çekilir (Bycorekci ve VefkHQ repoları sayılmaz). Kimliksiz istek sınırı dakikada 10 aramadır; sınıra takılırsa son başarılı veri gösterilir ve saati yazılır.</div>
+</div>
+<script>
+{
+const USER = 'Bycorekci', GOAL = 100, EXCLUDED = /^(bycorekci|vefkhq)\//i, KEY = 'oss-sayac-v1'
+const $ = (s) => document.querySelector(s)
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e }
+const localDay = (iso) => new Date(iso).toLocaleDateString('sv-SE')
+const today = () => new Date().toLocaleDateString('sv-SE')
+const ago = (iso) => { const s = (Date.now() - new Date(iso)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + 'dk' : s < 86400 ? Math.round(s / 3600) + 'sa' : Math.round(s / 86400) + 'g' }
+let DATA = null, filter = 'all', sortKey = 'createdAt', sortDir = -1
+
+async function search(q) {
+  const out = []
+  for (let page = 1; page <= 10; page++) {
+    const r = await fetch(`https://api.github.com/search/issues?q=${encodeURIComponent(q)}&per_page=100&page=${page}`, { headers: { Accept: 'application/vnd.github+json' } })
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 429 ? 'GitHub istek sınırı' : 'GitHub ' + r.status)
+    const j = await r.json()
+    out.push(...j.items)
+    if (j.items.length < 100 || out.length >= j.total_count) break
+  }
+  return out
+}
+
+async function fetchAll() {
+  const items = await search(`author:${USER} is:pr is:public`)
+  const prs = items.map((p) => {
+    const repo = p.repository_url.replace('https://api.github.com/repos/', '')
+    const merged = p.pull_request && p.pull_request.merged_at
+    return { repo, number: p.number, title: p.title, url: p.html_url, draft: !!p.draft,
+      state: merged ? 'merged' : p.state === 'open' ? 'open' : 'closed',
+      createdAt: p.created_at, updatedAt: p.updated_at, mergedAt: merged || null, closedAt: p.closed_at, comments: p.comments }
+  }).filter((p) => !EXCLUDED.test(p.repo))
+  return { at: new Date().toISOString(), prs }
+}
+
+async function load() {
+  $('#refresh').disabled = true
+  $('#status').textContent = '● çekiliyor…'
+  try {
+    DATA = await fetchAll()
+    try { localStorage.setItem(KEY, JSON.stringify(DATA)) } catch (e) {}
+    $('#status').textContent = '● canlı · ' + new Date(DATA.at).toLocaleTimeString('tr-TR')
+  } catch (e) {
+    let cached = null
+    try { cached = JSON.parse(localStorage.getItem(KEY) || 'null') } catch (_) {}
+    if (cached) { DATA = cached; $('#status').textContent = `● ${e.message} · ${new Date(cached.at).toLocaleString('tr-TR')} verisi` }
+    else $('#status').textContent = '● ' + e.message + ' · biraz sonra yenile'
+  } finally { $('#refresh').disabled = false }
+  if (DATA) render()
+}
+
+function render() {
+  const prs = DATA.prs, since = new Date(); since.setFullYear(since.getFullYear() - 1)
+  const merged = prs.filter((p) => p.state === 'merged'), open = prs.filter((p) => p.state === 'open'), closed = prs.filter((p) => p.state === 'closed')
+  const m12 = merged.filter((p) => new Date(p.mergedAt) >= since).length
+  $('#m12').textContent = m12
+  $('#bar').style.width = Math.min(100, m12 / GOAL * 100) + '%'
+  $('#subline').textContent = m12 < GOAL ? `${GOAL - m12} merge kaldı · tüm zamanlar: ${merged.length}` : 'hedef tamam ✓'
+  $('#k-open').textContent = open.length; $('#k-closed').textContent = closed.length; $('#k-all').textContent = prs.length
+  $('#k-rate').textContent = merged.length + closed.length ? Math.round(merged.length / (merged.length + closed.length) * 100) + '%' : '—'
+  $('#k-today').textContent = prs.filter((p) => localDay(p.createdAt) === today()).length
+  $('#k-todaym').textContent = merged.filter((p) => localDay(p.mergedAt) === today()).length
+  renderAct(open); renderRepos(prs); renderTable()
+}
+
+function renderAct(open) {
+  const box = $('#act'); box.replaceChildren()
+  const list = open.filter((p) => p.comments > 0).sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)).slice(0, 12)
+  if (!list.length) { box.append(el('div', 'meta', '// yorumlu açık PR yok')); return }
+  for (const p of list) {
+    const row = el('div', 'it'), a = el('a', null, `${p.repo}#${p.number}`)
+    a.href = p.url; a.target = '_blank'; a.rel = 'noopener'
+    row.append(a, el('span', 'meta', `  ${p.comments} yorum · ${ago(p.updatedAt)} önce güncellendi`), el('div', null, p.title))
+    box.append(row)
+  }
+}
+
+function renderRepos(prs) {
+  const m = {}
+  for (const p of prs) { m[p.repo] ??= { all: 0, merged: 0, open: 0 }; m[p.repo].all++; if (p.state === 'merged') m[p.repo].merged++; if (p.state === 'open') m[p.repo].open++ }
+  const list = Object.entries(m).sort((a, b) => b[1].merged - a[1].merged || b[1].all - a[1].all)
+  $('#repo-count').textContent = `${list.length} repo`
+  const box = $('#repos'); box.replaceChildren()
+  for (const [r, v] of list) {
+    const s = el('span', null, r); s.title = `toplam ${v.all} · merged ${v.merged} · açık ${v.open}`
+    s.append(el('b', null, `${v.merged}/${v.all}`)); if (v.open) s.append(el('b', null, `+${v.open}`))
+    s.onclick = () => { $('#q').value = r; renderTable() }
+    box.append(s)
+  }
+}
+
+function renderTable() {
+  const q = $('#q').value.trim().toLowerCase()
+  const rows = DATA.prs.map((p) => ({ ...p, end: p.mergedAt || (p.state === 'closed' ? p.closedAt : '') }))
+    .filter((p) => (filter === 'all' || p.state === filter) && (!q || (p.repo + ' ' + p.title + ' #' + p.number).toLowerCase().includes(q)))
+    .sort((a, b) => { const x = a[sortKey] ?? '', y = b[sortKey] ?? ''; return (x < y ? -1 : x > y ? 1 : 0) * sortDir })
+  $('#tbl-count').textContent = `${rows.length} satır`
+  const tb = $('#tbody'); tb.replaceChildren()
+  for (const p of rows) {
+    const tr = el('tr'), t = el('td'), a = el('a', null, p.title)
+    a.href = p.url; a.target = '_blank'; a.rel = 'noopener'; t.append(a); if (p.draft) t.append(el('span', 'n', ' [draft]'))
+    const st = el('td'); st.append(el('span', 'badge b-' + p.state, p.state))
+    tr.append(el('td', 'd', (p.createdAt || '').slice(0, 10)), el('td', 'repo', p.repo), el('td', 'n', '#' + p.number), t, st, el('td', 'd', (p.end || '').slice(0, 10)))
+    tb.append(tr)
+  }
+}
+
+document.querySelectorAll('.tools button').forEach((b) => { b.onclick = () => {
+  document.querySelectorAll('.tools button').forEach((x) => x.classList.remove('on')); b.classList.add('on'); filter = b.dataset.f; renderTable() } })
+document.querySelectorAll('th[data-s]').forEach((h) => { h.onclick = () => {
+  if (sortKey === h.dataset.s) sortDir *= -1; else { sortKey = h.dataset.s; sortDir = -1 } renderTable() } })
+$('#q').oninput = () => DATA && renderTable()
+$('#refresh').onclick = load
+load()
+}
+</script>
+</body>
+</html>
